@@ -1,0 +1,195 @@
+@baseUrl = http://localhost:5000/api
+@token = REPLACE_WITH_JWT
+@jobId = REPLACE_WITH_JOB_ID
+@userId = REPLACE_WITH_USER_ID
+@conversationId = REPLACE_WITH_CONVERSATION_ID
+
+### Register Job Seeker
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "seeker@example.com",
+  "password": "Password123!",
+  "fullName": "Seeker User",
+  "role": "job_seeker"
+}
+
+### Register Recruiter
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "recruiter@example.com",
+  "password": "Password123!",
+  "fullName": "Recruiter User",
+  "role": "recruiter"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "recruiter@example.com",
+  "password": "Password123!"
+}
+
+### Forgot Password
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "recruiter@example.com"
+}
+
+### Reset Password
+POST {{baseUrl}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "accessToken": "REPLACE_WITH_RESET_ACCESS_TOKEN",
+  "refreshToken": "REPLACE_WITH_RESET_REFRESH_TOKEN",
+  "password": "NewPassword123!",
+  "confirmPassword": "NewPassword123!"
+}
+
+### Create Job (Recruiter)
+POST {{baseUrl}}/jobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Senior React Developer",
+  "company": "Acme Inc",
+  "companyLogoUrl": "https://logo.clearbit.com/acme.com",
+  "location": "Remote",
+  "description": "We are looking for a Senior React Developer with 5+ years of experience.",
+  "employmentType": "full_time",
+  "experienceLevel": "3_5",
+  "workMode": "remote",
+  "category": "frontend",
+  "tags": ["remote", "full_time", "urgent"],
+  "isFeatured": true,
+  "salaryMin": 90000,
+  "salaryMax": 130000
+}
+
+### Get All Jobs
+GET {{baseUrl}}/jobs?title=React&location=Remote&company=Acme&employmentType=full_time&experienceLevel=1_3&workMode=remote&salaryMin=80000&salaryMax=140000&page=1&limit=6
+
+### Featured Jobs
+GET {{baseUrl}}/jobs/featured?limit=4
+
+### Home Meta
+GET {{baseUrl}}/jobs/meta/home
+
+### Recommended Jobs (Job Seeker)
+GET {{baseUrl}}/jobs/recommended?limit=4&title=React
+Authorization: Bearer {{token}}
+
+### Saved Jobs (Job Seeker)
+GET {{baseUrl}}/jobs/saved
+Authorization: Bearer {{token}}
+
+### Get Single Job
+GET {{baseUrl}}/jobs/{{jobId}}
+
+### Apply for Job (Job Seeker)
+POST {{baseUrl}}/jobs/{{jobId}}/apply
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "coverLetter": "I am excited to apply for this role and bring my React expertise."
+}
+
+### Save Job (Job Seeker)
+POST {{baseUrl}}/jobs/{{jobId}}/save
+Authorization: Bearer {{token}}
+
+### Remove Saved Job (Job Seeker)
+DELETE {{baseUrl}}/jobs/{{jobId}}/save
+Authorization: Bearer {{token}}
+
+### Dashboard
+GET {{baseUrl}}/dashboard
+Authorization: Bearer {{token}}
+
+### Recruiter Jobs
+GET {{baseUrl}}/recruiter/jobs
+Authorization: Bearer {{token}}
+
+### Upload Resume (Job Seeker)
+POST {{baseUrl}}/upload-resume
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="resume"; filename="resume.pdf"
+Content-Type: application/pdf
+
+< ./resume.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Recommended Jobs (Current User)
+GET {{baseUrl}}/recommended-jobs?limit=8
+Authorization: Bearer {{token}}
+
+### Recommended Jobs (Specific User ID)
+GET {{baseUrl}}/recommended-jobs/{{userId}}?limit=8
+Authorization: Bearer {{token}}
+
+### Generate Resume (Job Seeker)
+POST {{baseUrl}}/generate-resume
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "full_name": "Alex Johnson",
+  "email": "alex@example.com",
+  "phone": "+1 555 123 4567",
+  "location": "Austin, TX",
+  "professional_summary": "Full stack engineer with 4 years of experience building scalable web applications.",
+  "skills": ["JavaScript", "React", "Node.js", "PostgreSQL", "Docker"],
+  "education": ["B.Tech in Computer Science, 2020"],
+  "experience": ["Software Engineer at Acme Corp (2021-Present)"],
+  "projects": ["Built recruitment analytics dashboard using React and Express."],
+  "certifications": ["AWS Cloud Practitioner"],
+  "template_name": "modern"
+}
+
+### Search Job Seekers (Messaging)
+GET {{baseUrl}}/conversations/search?query=alex&limit=10
+Authorization: Bearer {{token}}
+
+### Get Conversations
+GET {{baseUrl}}/conversations
+Authorization: Bearer {{token}}
+
+### Create or Get Conversation
+POST {{baseUrl}}/conversations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "otherUserId": "{{userId}}"
+}
+
+### Get Messages by Conversation
+GET {{baseUrl}}/messages/{{conversationId}}?limit=200
+Authorization: Bearer {{token}}
+
+### Send Message
+POST {{baseUrl}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "conversation_id": "{{conversationId}}",
+  "message": "Hi! Are you open to frontend interview preparation together?"
+}
+
+### Mark Conversation Messages as Read
+PATCH {{baseUrl}}/messages/{{conversationId}}/read
+Authorization: Bearer {{token}}
